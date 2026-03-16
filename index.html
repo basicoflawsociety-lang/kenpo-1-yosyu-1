@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>MAGI v6.2: NODE_SYSTEM</title>
+    <style>
+        :root {
+            --nerv-orange: #ff9900;
+            --nerv-red: #ff3300;
+            --nerv-black: #050505;
+            --text-main: #ffffff;
+            --bg-accent: rgba(255, 153, 0, 0.1);
+        }
+
+        body {
+            background-color: var(--nerv-black);
+            color: var(--text-main);
+            font-family: 'Helvetica Neue', 'Arial', sans-serif;
+            margin: 0; padding: 0;
+            height: 100vh; overflow: hidden;
+            display: flex; justify-content: center;
+        }
+
+        #container {
+            width: 100%; max-width: 480px; height: 100%;
+            border-left: 1px solid var(--nerv-orange);
+            border-right: 1px solid var(--nerv-orange);
+            display: flex; flex-direction: column;
+            background: radial-gradient(circle, #111 0%, #000 100%);
+        }
+
+        header {
+            background: var(--nerv-orange); color: black;
+            padding: 8px 15px; font-weight: 900; font-size: 0.7rem;
+            display: flex; justify-content: space-between;
+        }
+
+        .scene { display: none; height: 100%; flex-direction: column; animation: scanline 0.3s ease-out; }
+        .active { display: flex; }
+
+        @keyframes scanline { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .node-header { background: var(--nerv-red); color: white; padding: 4px 12px; font-size: 0.8rem; font-weight: bold; margin: 20px 15px 5px; align-self: flex-start; }
+        h2 { font-size: 1.4rem; margin: 0 15px 15px; color: var(--nerv-orange); border-bottom: 1px solid var(--nerv-orange); padding-bottom: 5px; }
+        
+        .content-body { padding: 0 15px; font-size: 1rem; line-height: 1.6; flex-grow: 1; }
+        .highlight-box { background: var(--bg-accent); border-left: 4px solid var(--nerv-red); padding: 15px; margin: 10px 0; font-size: 0.9rem; }
+
+        .btn-group { padding: 20px 15px; background: rgba(0,0,0,0.8); }
+        .choice-btn {
+            display: block; width: 100%; padding: 20px; margin-bottom: 15px;
+            background: black; border: 2px solid var(--nerv-orange);
+            color: var(--nerv-orange); font-size: 1rem; font-weight: bold;
+            text-align: left; transition: 0.1s;
+        }
+        .choice-btn:active { background: var(--nerv-orange); color: black; }
+
+        /* OVERRIDE */
+        #override-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98); z-index: 2000;
+            display: none; flex-direction: column;
+        }
+        .override-head { background: var(--nerv-red); color: white; padding: 20px; text-align: center; font-weight: bold; letter-spacing: 3px; }
+        .override-body { flex-grow: 1; padding: 40px 25px; color: white; font-size: 1.1rem; line-height: 1.7; overflow-y: auto; }
+
+        /* RESULT */
+        #result-list { list-style: none; padding: 0; font-size: 0.85rem; }
+        #result-list li { margin-bottom: 10px; border-bottom: 1px dotted var(--nerv-orange); padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <header>
+        <div>MAGI_SYS_v6.2</div>
+        <div>79_YEARS_SYNC: <span id="sync-rate">0</span>%</div>
+    </header>
+
+    <div class="scene active" id="scene-0">
+        <div class="node-header">ENTRY_SIGNAL</div>
+        <h2>思考同期：開始</h2>
+        <div class="content-body">
+            日本国憲法 制定から<span style="color:var(--nerv-red); font-weight:bold;">79年</span>。<br><br>
+            時代に適合しない旧式解釈を破棄せよ。<br>
+            キミの決断が、新たなOSのコードとなる。
+        </div>
+        <div class="btn-group">
+            <button class="choice-btn" onclick="startSystem()">[ 同期シーケンスを開始 ]</button>
+        </div>
+    </div>
+
+    <div class="scene" id="scene-1">
+        <div class="node-header">LOG_01: 表現の自由</div>
+        <h2>デジタル規制</h2>
+        <div class="content-body">
+            SNSの誹謗中傷・誤情報に対し、<br>
+            政府やAIによる「事前規制」を容認するか？
+            <div class="highlight-box">憲法21条2項：検閲は、これをしてはならない。</div>
+        </div>
+        <div class="btn-group">
+            <button class="choice-btn" onclick="triggerOverride(1, '規制容認', 2)">[A] 承認：秩序と安全を優先</button>
+            <button class="choice-btn" onclick="triggerOverride(1, '自由死守', 2)">[B] 拒絶：絶対的自由を堅持</button>
+        </div>
+    </div>
+
+    <div class="scene" id="scene-2">
+        <div class="node-header">LOG_02: 自己決定権</div>
+        <h2>忘れられる権利</h2>
+        <div class="content-body">
+            ネット上に残る「過去の不利益な情報」を、<br>
+            個人の意志で強制消去できる権利を認めるか？
+            <div class="highlight-box">憲法13条：個人の尊重・幸福追求権。</div>
+        </div>
+        <div class="btn-group">
+            <button class="choice-btn" onclick="triggerOverride(2, '消去権承認', 3)">[A] 承認：自己決定権を拡大</button>
+            <button class="choice-btn" onclick="triggerOverride(2, '記録優先', 3)">[B] 拒絶：情報の透明性を維持</button>
+        </div>
+    </div>
+
+    <div class="scene" id="scene-3">
+        <div class="node-header">LOG_03: 平等と家族</div>
+        <h2>多様性の法的承認</h2>
+        <div class="content-body">
+            同性婚や選択的夫婦別姓を認め、<br>
+            既存の家族制度を根本から再定義するか？
+            <div class="highlight-box">憲法24条：婚姻は、両性の合意のみに基いて成立。</div>
+        </div>
+        <div class="btn-group">
+            <button class="choice-btn" onclick="triggerOverride(3, '多様性承認', 4)">[A] 承認：個人の尊厳を最優先</button>
+            <button class="choice-btn" onclick="triggerOverride(3, '制度維持', 4)">[B] 拒絶：伝統と制度の安定を重視</button>
+        </div>
+    </div>
+
+    <div class="scene" id="scene-4">
+        <div class="node-header">LOG_04: 生存権</div>
+        <h2>デジタル生存権</h2>
+        <div class="content-body">
+            通信環境（スマホ・Wi-Fi）を、<br>
+            国が保障すべき「最低限度の生活」に含めるか？
+            <div class="highlight-box">憲法25条：健康で文化的な最低限度の生活。</div>
+        </div>
+        <div class="btn-group">
+            <button class="choice-btn" onclick="triggerOverride(4, 'デジタル権統合', 5)">[A] 承認：通信は生存のインフラ</button>
+            <button class="choice-btn" onclick="triggerOverride(4, '物理保障限定', 5)">[B] 拒絶：食住の保障を優先</button>
+        </div>
+    </div>
+
+    <div class="scene" id="scene-5">
+        <div class="node-header">LOG_05: 平和と安全</div>
+        <h2>緊急事態条項</h2>
+        <div class="content-body">
+            大規模災害や有事の際、政府に<br>
+            一時的な「私権制限」を認める条項を新設するか？
+            <div class="highlight-box">憲法9条：平和主義。緊急時の権限は未規定。</div>
+        </div>
+        <div class="btn-group">
+            <button class="choice-btn" onclick="triggerOverride(5, '緊急権承認', 6)">[A] 承認：国民保護のための権限</button>
+            <button class="choice-btn" onclick="triggerOverride(5, '権力制限', 6)">[B] 拒絶：権力の暴走を徹底防止</button>
+        </div>
+    </div>
+
+    <div class="scene" id="scene-6">
+        <div class="node-header">COMPLETE: MANIFESTO</div>
+        <h2>令和憲法：生存戦略</h2>
+        <div class="content-body">
+            <ul id="result-list"></ul>
+            <p style="font-size:0.75rem; color:var(--nerv-orange); border-top:1px solid var(--nerv-orange); padding-top:10px;">
+                MAGIはこの決断を記録した。思考を止めるな。憲法はキミの意志で更新される。
+            </p>
+        </div>
+        <div class="btn-group">
+            <button class="choice-btn" onclick="copyResult()">[ マニフェストをコピーして終了 ]</button>
+        </div>
+    </div>
+</div>
+
+<div id="override-layer">
+    <div class="override-head">LEGAL OVERRIDE</div>
+    <div class="override-body" id="override-text"></div>
+    <div class="btn-group">
+        <button class="choice-btn" style="border-color:white; color:white;" onclick="closeOverride()">理解した / 次のログへ</button>
+    </div>
+</div>
+
+<script>
+    const choices = {};
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const archives = {
+        1: "【判例：21条】検閲は行政による事前審査を指す。デジタル空間での『自動規制』は、この検閲に当たるのか、それとも『公共の福祉』による制限か。解釈が分かれる。",
+        2: "【判例：13条】忘れられる権利。個人のプライバシーと、社会の記録（知る権利）の衝突。一度刻まれたデジタルタトゥーは、一生消せない『罰』であってはならない。",
+        3: "【法理：24条】『両性』という文言が、同性婚を排除しているのか、それとも婚姻の自由を保障しているのか。尊厳（13条）を根拠とした解釈の拡張が問われている。",
+        4: "【判例：25条】朝日訴訟以来、生活水準は『裁量』の問題とされてきた。だが、ネット環境なしでは就労も教育も困難な今、これは裁量ではなく『義務』ではないか。",
+        5: "【論点：9条/緊急事態】憲法に緊急事態規定がないことは、平和主義の徹底か、それとも現実への無責任か。権力を『縛る』ことと『守る』ことの究極の矛盾がここにある。"
+    };
+
+    function playSound(f, d) {
+        const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+        o.frequency.value = f; o.type = 'square'; o.connect(g); g.connect(audioCtx.destination);
+        g.gain.setValueAtTime(0.1, audioCtx.currentTime); o.start(); o.stop(audioCtx.currentTime + d);
+    }
+
+    function startSystem() { audioCtx.resume(); playSound(440, 0.2); nextScene(1); }
+
+    function triggerOverride(logId, val, nextId) {
+        choices[logId] = val;
+        playSound(220, 0.1);
+        document.getElementById('override-text').innerText = archives[logId];
+        document.getElementById('override-layer').style.display = 'flex';
+        window.tempNextId = nextId;
+        document.getElementById('sync-rate').innerText = (logId * 20);
+    }
+
+    function closeOverride() {
+        document.getElementById('override-layer').style.display = 'none';
+        playSound(880, 0.1);
+        nextScene(window.tempNextId);
+    }
+
+    function nextScene(id) {
+        document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+        document.getElementById(`scene-${id}`).classList.add('active');
+        if(id === 6) showFinal();
+    }
+
+    function showFinal() {
+        const list = document.getElementById('result-list');
+        const labels = ["21条:表現", "13条:尊厳", "24条:家族", "25条:生存", "09条:有事"];
+        list.innerHTML = Object.keys(choices).map((key, i) => `<li>${labels[i]} → <span style="color:var(--nerv-red)">${choices[key]}</span></li>`).join('');
+    }
+
+    function copyResult() {
+        const text = "【令和憲法宣言】\n" + Object.keys(choices).map((k, i) => `${i+1}. ${choices[k]}`).join('\n') + "\n(MAGI v6.2 出力)";
+        navigator.clipboard.writeText(text).then(() => alert("コピー完了。課題として提出せよ。"));
+    }
+</script>
+</body>
+</html>
